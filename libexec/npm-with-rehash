@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Runs npm, then rehashes. See etc/nodenv.d/exec/package-rehash.bash
+
+npm="$NODENV_PACKAGE_REHASH_NPM"
+unset NODENV_PACKAGE_REHASH_NPM
+
+"$npm" "$@"
+status=$?
+
+nodenv rehash ||
+  echo "nodenv-package-rehash: error rehashing; run \`nodenv rehash' manually" >&2
+
+exit "$status"
