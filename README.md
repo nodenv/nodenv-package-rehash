@@ -5,6 +5,10 @@
 This nodenv plugin automatically
 runs `nodenv rehash` every time you install or uninstall a global package.
 
+> [!WARNING]
+> This plugin doesn't work with npm 7 or later, which is bundled with every currently supported version of Node.
+> See [Caveats](#caveats).
+
 <!-- toc -->
 
 - [Installation](#installation)
@@ -127,10 +131,15 @@ which will install the nodenv-install hook into the `NODENV_HOOK_PATH`.
 
 ## Caveats
 
+Automatic rehashing does _not_ work with npm 7 or later.
+npm 7 [dropped support for global package hooks][npm7-hooks], so the hooks this plugin installs are never run.
+With these versions of npm, you will need to run `nodenv rehash` manually after installing or uninstalling global packages.
+See [#32][issue-32].
+
 Automatic rehashing after installation of global packages does _not_ work with versions of npm `^5.1.0 || ~6.0.1`.
 If you use one of the affected versions of npm,
 you will need to run `nodenv rehash` manually after installing global packages.
-It is recommended to upgrade to a version of npm 6.1.0 or later (or stay on a version prior to 5.1.0).
+It is recommended to upgrade to npm 6.1.0 or a later 6.x version (or stay on a version prior to 5.1.0).
 
 npm version 5.1.0 [broke global package hooks][issue] ([npm/cli@e084987][npm-cli]) and they remained broken until 6.1.0 ([npm/npm-lifecycle#13][npm-lifecycle]).
 Node versions 8.2.0 through 10.2.1 (inclusive) ship with affected versions of npm.
@@ -145,3 +154,5 @@ Inspired by [Joshua Peek][]'s [rbenv-gem-rehash][].
 [issue]: https://npm.community/t/npm-version-5-broke-local-and-global-lifecycle-hooks/4857
 [npm-cli]: https://github.com/npm/cli/commit/e084987
 [npm-lifecycle]: https://github.com/npm/npm-lifecycle/pull/13
+[npm7-hooks]: https://github.com/npm/cli/issues/2692
+[issue-32]: https://github.com/nodenv/nodenv-package-rehash/issues/32
