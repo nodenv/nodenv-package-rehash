@@ -38,6 +38,14 @@ create_versions() {
   done
 }
 
+# Gives a fake version a bundled npm
+with_npm() {
+  local version="$1" npm_version="$2"
+  local dir="$NODENV_ROOT/versions/$version/lib/node_modules/npm"
+  mkdir -p "$dir"
+  printf '{\n  "name": "npm",\n  "version": "%s"\n}\n' "$npm_version" >"$dir/package.json"
+}
+
 assert_package_hooks() {
   local version="$1"
   assert [ -f "$(hookdir "$version")/postinstall" ]
