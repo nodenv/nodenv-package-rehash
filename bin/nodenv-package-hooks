@@ -59,6 +59,27 @@ install_hooks() {
 
   ln -nsf "$REHASH" "$version_prefix/$POSTINSTALL_HOOK"
   ln -nsf "$REHASH" "$version_prefix/$POSTUNINSTALL_HOOK"
+
+  warn_hookless_npm "$version_prefix"
+}
+
+npm_version() {
+  sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' \
+    "$1/lib/node_modules/npm/package.json" 2>/dev/null | head -1
+}
+
+# npm 7 and later ignore global hooks, so the hooks installed here never run
+warn_hookless_npm() {
+  local version_prefix="$1" npm_version
+  npm_version="$(npm_version "$version_prefix")"
+  [ "${npm_version%%.*}" -ge 7 ] 2>/dev/null || return 0
+
+  cat >&2 <<MSG
+WARNING: npm $npm_version (in node $(basename "$version_prefix")) doesn't run global package hooks,
+so nodenv-package-rehash can't rehash automatically after \`npm install -g'.
+Run \`nodenv rehash' after installing or uninstalling global packages.
+See https://github.com/nodenv/nodenv-package-rehash/issues/32
+MSG
 }
 
 uninstall_hooks() {

@@ -110,3 +110,25 @@ setup() {
   refute_package_hooks 0.11
   refute_package_hooks 0.12
 }
+
+@test "package-hooks install warns that npm 7+ doesn't run the hooks" {
+  with_npm 0.12 7.0.0
+
+  run nodenv package-hooks install 0.12
+
+  assert_success
+  assert_package_hooks 0.12
+  assert_line --index 0 "WARNING: npm 7.0.0 (in node 0.12) doesn't run global package hooks,"
+  assert_line --partial "issues/32"
+}
+
+@test "package-hooks install doesn't warn for npm 6 or missing npm" {
+  with_npm 0.10 6.14.18
+
+  run nodenv package-hooks install 0.10 0.12
+
+  assert_success
+  assert_package_hooks 0.10
+  assert_package_hooks 0.12
+  refute_output --partial WARNING
+}
